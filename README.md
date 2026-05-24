@@ -3,11 +3,13 @@
 Welcome to my personal portfolio website! This site showcases my expertise in DevOps engineering, Infrastructure as Code, and MLOps.
 
 ## 🌐 Live Website
+
 [Visit Portfolio](https://manikanta1656.github.io)
 
 ## 📋 What's Included
 
 ### Home Page (`index.html`)
+
 - **Hero Section:** Professional introduction and call-to-action buttons
 - **About Me:** Summary of experience and key achievements
 - **Skills:** Comprehensive breakdown of technical expertise
@@ -18,6 +20,7 @@ Welcome to my personal portfolio website! This site showcases my expertise in De
 - **Contact:** Multiple ways to connect and collaborate
 
 ### Styling (`style.css`)
+
 - Modern dark theme with Navy Blue background
 - Cyan and Gold accent colors
 - Fully responsive design (mobile, tablet, desktop)
@@ -25,6 +28,7 @@ Welcome to my personal portfolio website! This site showcases my expertise in De
 - Print-friendly styles
 
 ### Interactivity (`script.js`)
+
 - Smooth scroll navigation
 - Deep dive section toggle functionality
 - Scroll animations for elements
@@ -32,6 +36,7 @@ Welcome to my personal portfolio website! This site showcases my expertise in De
 - External link handling
 
 ### Blog Articles
+
 1. **Terraform Best Practices** - Structuring scalable IaC
 2. **Azure DevOps CI/CD** - Building robust pipelines
 3. **AI Agents on AKS** - Deploying ML workloads
@@ -40,13 +45,16 @@ Welcome to my personal portfolio website! This site showcases my expertise in De
 ## 🚀 Quick Start
 
 ### Local Development
+
 1. Clone the repository:
+
 ```bash
 git clone https://github.com/manikanta1656/manikanta1656.github.io.git
 cd manikanta1656.github.io
 ```
 
-2. Use a local server to test:
+1. Use a local server to test:
+
 ```bash
 # Python
 python -m http.server 8000
@@ -58,10 +66,12 @@ npx http-server
 # Right-click index.html → Open with Live Server
 ```
 
-3. Visit `http://localhost:8000` in your browser
+1. Visit `http://localhost:8000` in your browser
 
 ### Deployment
+
 The site is automatically deployed to GitHub Pages when you push changes to the `main` branch:
+
 ```bash
 git add .
 git commit -m "Update portfolio"
@@ -71,6 +81,7 @@ git push origin main
 ## 📝 Customization Guide
 
 ### Update Your Information
+
 Edit the following sections in `index.html`:
 
 ```html
@@ -86,6 +97,7 @@ Edit the following sections in `index.html`:
 ```
 
 ### Modify Color Scheme
+
 Edit CSS variables in `style.css`:
 
 ```css
@@ -99,9 +111,11 @@ Edit CSS variables in `style.css`:
 ```
 
 ### Update Project Details
+
 Modify the Featured Project section in `index.html` or create a separate project page.
 
 ### Add/Update Blog Posts
+
 1. Create a new HTML file in the `blog/` directory
 2. Follow the template structure from existing blog posts
 3. Update the blog grid in `index.html` to include the new post
@@ -109,18 +123,21 @@ Modify the Featured Project section in `index.html` or create a separate project
 ## 🎨 Design Features
 
 ### Modern Dark Theme
+
 - Navy Blue (#001F3F) primary background
 - Cyan (#00BCD4) and Light Cyan (#00E5FF) accents
 - Gold (#FFB81C) for highlights
 - High contrast for readability
 
 ### Responsive Layout
+
 - Mobile-first approach
 - Flexible grid systems
 - Touch-friendly navigation
 - Optimized for all screen sizes
 
 ### Accessibility
+
 - Semantic HTML structure
 - ARIA labels where needed
 - Keyboard navigation support
@@ -129,7 +146,9 @@ Modify the Featured Project section in `index.html` or create a separate project
 ## 📊 Portfolio Sections Overview
 
 ### Skills Section
+
 Organized by category:
+
 - Cloud Platform (Azure)
 - Infrastructure as Code (Terraform)
 - CI/CD (Azure DevOps)
@@ -138,12 +157,15 @@ Organized by category:
 - Scripting (Python, Bash, PowerShell)
 
 ### Experience Timeline
+
 - QualiZeal (Current) - AI Agent Deployment
 - HCLTech - DevOps Infrastructure at Scale
 - HCLTech - Vulnerability Remediation
 
 ### Project Showcase
+
 The Terraform-CI-CD project demonstrates:
+
 - 100+ Azure resources provisioned
 - Multi-environment infrastructure (Dev/Test/Prod)
 - Modular Terraform code
@@ -184,7 +206,7 @@ The Terraform-CI-CD project demonstrates:
 
 ## 🤝 Contributing
 
-This is a personal portfolio, but feel free to use it as a template for your own! 
+This is a personal portfolio, but feel free to use it as a template for your own!
 
 ## 📄 License
 
@@ -192,7 +214,7 @@ This portfolio template is provided as-is. Feel free to customize and use for yo
 
 ## 📞 Get In Touch
 
-- **Email:** agvmanikanta779393@gmail.com
+- **Email:** <agvmanikanta779393@gmail.com>
 - **Phone:** +91 8008881656
 - **LinkedIn:** [linkedin.com/in/manikanta-reddy](https://linkedin.com/in/manikanta-reddy)
 - **GitHub:** [github.com/manikanta1656](https://github.com/manikanta1656)

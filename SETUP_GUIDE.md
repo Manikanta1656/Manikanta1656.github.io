@@ -4,7 +4,7 @@
 
 Your complete portfolio website has been created with the following structure:
 
-```
+```text
 d:\GitHub\Manikanta1656.github.io\
 ├── index.html              # Main portfolio page
 ├── style.css               # Modern dark theme styling
@@ -20,6 +20,7 @@ d:\GitHub\Manikanta1656.github.io\
 ## 🎯 What's Been Created
 
 ### ✅ Main Portfolio (index.html)
+
 - **Hero Section** - Eye-catching introduction with CTA buttons
 - **About** - Professional summary with key statistics
 - **Skills** - 6 skill categories with 30+ technical skills
@@ -30,12 +31,14 @@ d:\GitHub\Manikanta1656.github.io\
 - **Contact** - Multiple contact methods and availability
 
 ### ✅ Styling (style.css)
+
 - **Theme:** Navy Blue (#001F3F) background + Cyan (#00BCD4) accents
 - **Features:** Responsive design, smooth animations, dark mode optimized
 - **Mobile:** Fully responsive for mobile, tablet, and desktop
 - **Accessibility:** High contrast, semantic HTML, keyboard navigation
 
 ### ✅ Interactivity (script.js)
+
 - Smooth scroll navigation
 - Deep dive toggle for project details
 - Scroll animations
@@ -43,21 +46,23 @@ d:\GitHub\Manikanta1656.github.io\
 - Responsive navbar
 
 ### ✅ Blog Articles (4 articles)
+
 1. **Terraform Best Practices** (8 min read)
    - Module organization, remote state, multi-environment strategy
-   
+
 2. **Azure DevOps CI/CD** (10 min read)
    - Pipeline stages, branch policies, approval gates
-   
+
 3. **AI Agents on AKS** (9 min read)
    - Docker containerization, Kubernetes manifests, Flux CD
-   
+
 4. **Multi-Environment Terraform** (8 min read)
    - Directory structure, tfvars files, state management
 
 ## 🚀 Next Steps
 
 ### 1. Test Locally
+
 ```bash
 # Navigate to the portfolio directory
 cd d:\GitHub\Manikanta1656.github.io
@@ -72,9 +77,11 @@ python -m SimpleHTTPServer 8000
 # Node.js (if installed):
 npx http-server
 ```
-Then visit: **http://localhost:8000**
+
+Then visit: **<http://localhost:8000>**
 
 ### 2. Verify Content
+
 - [ ] Check that all sections load correctly
 - [ ] Test navigation links
 - [ ] Verify blog articles open
@@ -82,7 +89,9 @@ Then visit: **http://localhost:8000**
 - [ ] Check responsive design on mobile
 
 ### 3. Customize Your Information
+
 Edit `index.html` and update:
+
 - [ ] Email address (search for `agvmanikanta779393@gmail.com`)
 - [ ] Phone number (search for `+91 8008881656`)
 - [ ] LinkedIn URL
@@ -90,30 +99,35 @@ Edit `index.html` and update:
 - [ ] Location if needed
 
 ### 4. Optimize Blog Articles
+
 The blog articles are pre-written and tailored to your experience. You can:
+
 - [ ] Keep as-is (they're highly relevant to your skills)
 - [ ] Update project links in articles
 - [ ] Add your own insights or modify examples
 - [ ] Write additional articles as needed
 
 ### 5. Deploy to GitHub Pages
+
 ```bash
 git add .
 git commit -m "Add professional portfolio website"
 git push origin main
 ```
 
-Your site will be live at: **https://manikanta1656.github.io**
+Your site will be live at: **<https://manikanta1656.github.io>**
 
 ## 📋 Customization Options
 
 ### Update Contact Information
+
 ```html
 <!-- Line ~450 in index.html -->
 <a href="mailto:YOUR-EMAIL@example.com">YOUR-EMAIL@example.com</a>
 ```
 
 ### Change Color Scheme
+
 ```css
 /* In style.css, update these variables */
 --navy: #001F3F;        /* Background color */
@@ -122,12 +136,15 @@ Your site will be live at: **https://manikanta1656.github.io**
 ```
 
 ### Update Experience
+
 Add/edit roles in the Experience section (line ~370)
 
 ### Update Skills
+
 Modify the skills grid (line ~310)
 
 ### Add More Blog Articles
+
 1. Copy an existing blog HTML file as template
 2. Modify content
 3. Save in `blog/` directory
@@ -136,6 +153,7 @@ Modify the skills grid (line ~310)
 ## 🎨 Design Highlights
 
 ### Color Palette
+
 - **Navy Blue** (#001F3F) - Professional, tech-forward background
 - **Cyan** (#00BCD4) - Modern, energetic accent
 - **Gold** (#FFB81C) - Warm highlights for CTAs
@@ -143,12 +161,14 @@ Modify the skills grid (line ~310)
 - **Light Gray** (#E0E0E0) - Secondary text
 
 ### Typography
+
 - Modern sans-serif (Segoe UI, system fonts)
 - Clear hierarchy
 - Readable line heights
 - Mobile-optimized font sizes
 
 ### Responsive Design
+
 - Mobile: Single column, touch-friendly
 - Tablet: Multi-column layouts
 - Desktop: Full featured display
@@ -168,6 +188,7 @@ Modify the skills grid (line ~310)
 ## 🔍 SEO & Meta Information
 
 The portfolio includes:
+
 - Proper page title
 - Meta description
 - Semantic HTML (header, section, footer)
@@ -185,20 +206,25 @@ The portfolio includes:
 ## 🆘 Troubleshooting
 
 ### Links not working locally?
+
 Make sure you're running a local server, not opening the HTML file directly.
 
 ### Dark theme looks different?
+
 Check your browser's color profile settings.
 
 ### Mobile layout broken?
+
 Clear browser cache and reload. Check browser zoom level (should be 100%).
 
 ### Blog links 404?
+
 Ensure all blog HTML files are in the `blog/` directory.
 
 ## 📞 Support
 
 For any questions about customizing the portfolio:
+
 1. Review the code comments in the files
 2. Check the README.md for detailed documentation
 3. Modify based on your needs
@@ -218,4 +244,4 @@ Your portfolio now:
 
 **Portfolio Created:** May 24, 2026
 **Ready to Deploy:** Yes ✅
-**Live at:** https://manikanta1656.github.io
+**Live at:** <https://manikanta1656.github.io>
