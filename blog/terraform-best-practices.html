@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terraform Best Practices: Building Scalable IaC | Manikanta Reddy</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .blog-post {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            color: #E0E0E0;
+            line-height: 1.8;
+        }
+
+        .blog-post h1 {
+            color: #00BCD4;
+            margin-bottom: 0.5rem;
+            font-size: 2.5rem;
+        }
+
+        .blog-post .meta {
+            color: #9E9E9E;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(0, 188, 212, 0.2);
+        }
+
+        .blog-post h2 {
+            color: #00BCD4;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+
+        .blog-post h3 {
+            color: #00E5FF;
+            margin-top: 1.5rem;
+            margin-bottom: 0.8rem;
+            font-size: 1.3rem;
+        }
+
+        .blog-post p {
+            margin-bottom: 1rem;
+        }
+
+        .blog-post strong {
+            color: #00BCD4;
+        }
+
+        .blog-post code {
+            background-color: #001528;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            color: #00E5FF;
+            font-family: 'Courier New', monospace;
+        }
+
+        .blog-post pre {
+            background-color: #001528;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #FFB81C;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        .blog-post pre code {
+            color: #00E5FF;
+            background-color: transparent;
+            padding: 0;
+        }
+
+        .blog-post ul, .blog-post ol {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .blog-post li {
+            margin-bottom: 0.5rem;
+        }
+
+        .blog-post a {
+            color: #00BCD4;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 2rem;
+            padding: 0.8rem 1.5rem;
+            background-color: #00BCD4;
+            color: #001F3F;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            background-color: #00E5FF;
+            transform: translateX(-5px);
+        }
+
+        .highlight-box {
+            background: rgba(0, 188, 212, 0.1);
+            padding: 1.5rem;
+            border-left: 4px solid #FFB81C;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+        }
+
+        .note {
+            background: rgba(76, 175, 80, 0.1);
+            padding: 1.5rem;
+            border-left: 4px solid #4CAF50;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+        }
+
+        .warning {
+            background: rgba(244, 67, 54, 0.1);
+            padding: 1.5rem;
+            border-left: 4px solid #F44336;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo"><a href="/">MR.</a></div>
+            <ul class="nav-menu">
+                <li><a href="/#hero" class="nav-link">Home</a></li>
+                <li><a href="/#blog" class="nav-link">Blog</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="blog-post" style="margin-top: 100px;">
+        <a href="/#blog" class="back-link">← Back to Blog</a>
+
+        <h1>Terraform Best Practices: Building Scalable IaC</h1>
+        <div class="meta">
+            <span>Published: May 24, 2026</span> | 
+            <span>By: Manikanta Reddy</span> | 
+            <span>Read time: 8 min</span>
+        </div>
+
+        <h2>Introduction</h2>
+        <p>
+            Infrastructure as Code (IaC) has revolutionized how we provision and manage cloud resources. Terraform, as a leading IaC tool, requires not just code but <strong>well-structured, maintainable code</strong> that scales across environments and teams. In this article, I'll share the best practices I've learned from managing 100+ Azure resources across multiple environments.
+        </p>
+
+        <h2>1. Organize Code into Modules</h2>
+        <p>
+            The foundation of scalable Terraform is <strong>modularity</strong>. Instead of writing everything in a single main.tf file, break your infrastructure into reusable modules.
+        </p>
+
+        <h3>Module Structure</h3>
+        <pre><code>modules/
+├── rg/
+│   ├── main.tf
+│   ├── variables.tf
+│   ├── outputs.tf
+│   └── README.md
+├── vnet/
+│   ├── main.tf
+│   ├── variables.tf
+│   ├── outputs.tf
+│   └── README.md
+└── app_service/
+    ├── main.tf
+    ├── variables.tf
+    ├── outputs.tf
+    └── README.md</code></pre>
+
+        <h3>Benefits</h3>
+        <ul>
+            <li><strong>Reusability:</strong> Use the same module across Dev, Test, and Prod environments</li>
+            <li><strong>Maintainability:</strong> Changes in one place propagate everywhere</li>
+            <li><strong>Testing:</strong> Easier to test individual modules</li>
+            <li><strong>Team collaboration:</strong> Teams can own specific modules</li>
+        </ul>
+
+        <h2>2. Use Remote State</h2>
+        <p>
+            Never store Terraform state locally in production. Use remote backends like Azure Storage, S3, or Terraform Cloud.
+        </p>
+
+        <pre><code>terraform {
+  required_version = ">= 1.0"
+
+  backend "azurerm" {
+    resource_group_name  = "terraform-state"
+    storage_account_name = "tfstate"
+    container_name       = "state"
+    key                  = "prod.tfstate"
+  }
+}</code></pre>
+
+        <div class="highlight-box">
+            <strong>💡 Pro Tip:</strong> Use separate storage accounts or S3 buckets for different environments to prevent accidental state overwrites.
+        </div>
+
+        <h2>3. Implement Multi-Environment Strategy</h2>
+        <p>
+            Create separate directories for each environment with environment-specific configurations:
+        </p>
+
+        <pre><code>infra/
+├── env-dev/
+│   ├── backend.tf
+│   ├── main.tf
+│   ├── dev.tfvars
+│   └── ...
+├── env-test/
+│   ├── backend.tf
+│   ├── main.tf
+│   ├── test.tfvars
+│   └── ...
+└── env-prod/
+    ├── backend.tf
+    ├── main.tf
+    ├── prod.tfvars
+    └── ...</code></pre>
+
+        <h3>Using .tfvars for Environment Configuration</h3>
+        <pre><code># prod.tfvars
+environment = "production"
+location    = "eastus"
+vm_count    = 3
+instance_type = "Standard_D2s_v3"
+
+# test.tfvars
+environment = "test"
+location    = "eastus"
+vm_count    = 1
+instance_type = "Standard_B2s"</code></pre>
+
+        <h2>4. Validate and Type Your Variables</h2>
+        <p>
+            Always define variable types and add validation to prevent invalid inputs:
+        </p>
+
+        <pre><code>variable "environment" {
+  type        = string
+  description = "Environment name"
+  
+  validation {
+    condition     = contains(["dev", "test", "prod"], var.environment)
+    error_message = "Environment must be dev, test, or prod."
+  }
+}
+
+variable "instance_count" {
+  type        = number
+  description = "Number of instances"
+  default     = 1
+
+  validation {
+    condition     = var.instance_count > 0
+    error_message = "Instance count must be greater than 0."
+  }
+}</code></pre>
+
+        <h2>5. Use Meaningful Output Values</h2>
+        <p>
+            Export important resource attributes as outputs for easy access by other modules or teams:
+        </p>
+
+        <pre><code>output "resource_group_id" {
+  value       = azurerm_resource_group.main.id
+  description = "The ID of the resource group"
+}
+
+output "vnet_id" {
+  value       = azurerm_virtual_network.main.id
+  description = "The ID of the virtual network"
+}
+
+output "app_service_url" {
+  value       = azurerm_app_service.main.default_site_hostname
+  description = "The default hostname of the app service"
+}</code></pre>
+
+        <h2>6. Implement Naming Conventions</h2>
+        <p>
+            Use locals to enforce consistent naming across resources:
+        </p>
+
+        <pre><code>locals {
+  common_tags = {
+    Environment = var.environment
+    ManagedBy   = "Terraform"
+    CreatedDate = timestamp()
+  }
+
+  resource_prefix = "${var.project_name}-${var.environment}"
+}
+
+resource "azurerm_resource_group" "main" {
+  name     = "${local.resource_prefix}-rg"
+  location = var.location
+
+  tags = local.common_tags
+}</code></pre>
+
+        <h2>7. Use Version Constraints</h2>
+        <p>
+            Lock provider versions to prevent unexpected breaking changes:
+        </p>
+
+        <pre><code>terraform {
+  required_version = ">= 1.0"
+
+  required_providers {
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = "~> 3.50"
+    }
+  }
+}</code></pre>
+
+        <div class="note">
+            <strong>📝 Note:</strong> Use ~> for flexible version constraints (e.g., ~> 3.50 allows 3.50.x but not 4.x)
+        </div>
+
+        <h2>8. Manage Secrets Properly</h2>
+        <p>
+            Never hardcode secrets. Use environment variables or secret management tools:
+        </p>
+
+        <pre><code># Use environment variables
+export TF_VAR_admin_password="your-secret-password"
+terraform plan
+
+# Or use Azure Key Vault
+data "azurerm_key_vault_secret" "admin_password" {
+  name         = "vm-password"
+  key_vault_id = azurerm_key_vault.main.id
+}</code></pre>
+
+        <div class="warning">
+            <strong>⚠️ Warning:</strong> Never commit secrets to version control. Add .tfvars files to .gitignore.
+        </div>
+
+        <h2>9. Use terraform fmt and validate</h2>
+        <p>
+            Automate code quality checks in CI/CD pipelines:
+        </p>
+
+        <pre><code># Format Terraform files
+terraform fmt -recursive
+
+# Validate syntax
+terraform validate
+
+# Plan and check
+terraform plan -out=tfplan</code></pre>
+
+        <h2>10. Implement CI/CD with Governance</h2>
+        <p>
+            Automate Terraform runs with approval gates to prevent human error:
+        </p>
+
+        <pre><code># Azure DevOps Pipeline Example
+stages:
+  - stage: Validate
+    jobs:
+      - job: TerraformValidate
+        steps:
+          - script: terraform validate
+            displayName: 'Validate Terraform'
+
+  - stage: Plan
+    jobs:
+      - job: TerraformPlan
+        steps:
+          - script: terraform plan -out=tfplan
+            displayName: 'Plan Infrastructure'
+
+  - stage: Approval
+    jobs:
+      - job: waitForValidation
+        pool: server
+        timeoutInMinutes: 1440
+        steps:
+          - task: ManualValidation@0
+            inputs:
+              notifyUsers: 'devops-team@company.com'
+
+  - stage: Apply
+    jobs:
+      - job: TerraformApply
+        steps:
+          - script: terraform apply tfplan
+            displayName: 'Apply Infrastructure'</code></pre>
+
+        <h2>Conclusion</h2>
+        <p>
+            Implementing these Terraform best practices will result in:
+        </p>
+        <ul>
+            <li>✅ <strong>Scalable infrastructure:</strong> Easy to manage 100+ resources</li>
+            <li>✅ <strong>Reduced errors:</strong> Validation and CI/CD gates catch issues early</li>
+            <li>✅ <strong>Team collaboration:</strong> Clear code structure enables team scaling</li>
+            <li>✅ <strong>Cost control:</strong> Modular design prevents resource sprawl</li>
+            <li>✅ <strong>Disaster recovery:</strong> Remote state ensures infrastructure resilience</li>
+        </ul>
+
+        <p>
+            Start implementing these practices today and watch your infrastructure become more robust, maintainable, and scalable!
+        </p>
+
+        <h2>Resources</h2>
+        <ul>
+            <li><a href="https://www.terraform.io/docs" target="_blank">Official Terraform Documentation</a></li>
+            <li><a href="https://registry.terraform.io" target="_blank">Terraform Registry</a></li>
+            <li><a href="https://github.com/Manikanta1656/Terraform-CI-CD" target="_blank">My Terraform-CI-CD Project</a></li>
+        </ul>
+
+        <a href="/#blog" class="back-link">← Back to Blog</a>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Manikanta Reddy Annapureddy. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

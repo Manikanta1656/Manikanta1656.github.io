@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azure DevOps CI/CD: From Code to Cloud | Manikanta Reddy</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .blog-post {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            color: #E0E0E0;
+            line-height: 1.8;
+        }
+
+        .blog-post h1 {
+            color: #00BCD4;
+            margin-bottom: 0.5rem;
+            font-size: 2.5rem;
+        }
+
+        .blog-post .meta {
+            color: #9E9E9E;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(0, 188, 212, 0.2);
+        }
+
+        .blog-post h2 {
+            color: #00BCD4;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+
+        .blog-post h3 {
+            color: #00E5FF;
+            margin-top: 1.5rem;
+            margin-bottom: 0.8rem;
+            font-size: 1.3rem;
+        }
+
+        .blog-post p {
+            margin-bottom: 1rem;
+        }
+
+        .blog-post strong {
+            color: #00BCD4;
+        }
+
+        .blog-post code {
+            background-color: #001528;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            color: #00E5FF;
+            font-family: 'Courier New', monospace;
+        }
+
+        .blog-post pre {
+            background-color: #001528;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #FFB81C;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        .blog-post pre code {
+            color: #00E5FF;
+            background-color: transparent;
+            padding: 0;
+        }
+
+        .blog-post ul, .blog-post ol {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .blog-post li {
+            margin-bottom: 0.5rem;
+        }
+
+        .blog-post a {
+            color: #00BCD4;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 2rem;
+            padding: 0.8rem 1.5rem;
+            background-color: #00BCD4;
+            color: #001F3F;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            background-color: #00E5FF;
+            transform: translateX(-5px);
+        }
+
+        .highlight-box {
+            background: rgba(0, 188, 212, 0.1);
+            padding: 1.5rem;
+            border-left: 4px solid #FFB81C;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+        }
+
+        .note {
+            background: rgba(76, 175, 80, 0.1);
+            padding: 1.5rem;
+            border-left: 4px solid #4CAF50;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+        }
+
+        .warning {
+            background: rgba(244, 67, 54, 0.1);
+            padding: 1.5rem;
+            border-left: 4px solid #F44336;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo"><a href="/">MR.</a></div>
+            <ul class="nav-menu">
+                <li><a href="/#hero" class="nav-link">Home</a></li>
+                <li><a href="/#blog" class="nav-link">Blog</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="blog-post" style="margin-top: 100px;">
+        <a href="/#blog" class="back-link">← Back to Blog</a>
+
+        <h1>Azure DevOps CI/CD: From Code to Cloud</h1>
+        <div class="meta">
+            <span>Published: May 24, 2026</span> | 
+            <span>By: Manikanta Reddy</span> | 
+            <span>Read time: 10 min</span>
+        </div>
+
+        <h2>Introduction</h2>
+        <p>
+            Continuous Integration and Continuous Deployment (CI/CD) pipelines are the backbone of modern DevOps. Azure DevOps provides powerful tools to automate your entire software delivery process. In this article, I'll share how to build robust YAML-based pipelines that integrate code quality checks, security scans, and infrastructure deployment.
+        </p>
+
+        <h2>1. Understanding Azure DevOps Pipeline Stages</h2>
+        <p>
+            An effective CI/CD pipeline has multiple stages, each with specific responsibilities:
+        </p>
+        <ul>
+            <li><strong>Build Stage:</strong> Compile code, run unit tests, publish artifacts</li>
+            <li><strong>Quality Gate:</strong> SonarQube scan, code coverage analysis</li>
+            <li><strong>Security Scan:</strong> Veracode, dependency checks, SAST/DAST</li>
+            <li><strong>Approval Gate:</strong> Manual review before deployment</li>
+            <li><strong>Deploy Stage:</strong> Infrastructure and application deployment</li>
+            <li><strong>Post-Deployment:</strong> Smoke tests, monitoring, notifications</li>
+        </ul>
+
+        <h2>2. Basic Pipeline Structure</h2>
+        <pre><code>trigger:
+  - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+stages:
+  - stage: Build
+    displayName: 'Build Application'
+    jobs:
+      - job: BuildJob
+        displayName: 'Compile and Test'
+        steps:
+          - checkout: self
+          - task: UseDotNet@2
+            inputs:
+              version: '7.x'
+          - script: dotnet build
+            displayName: 'Build Solution'
+          - script: dotnet test
+            displayName: 'Run Tests'
+
+  - stage: CodeQuality
+    displayName: 'Code Quality Checks'
+    dependsOn: Build
+    jobs:
+      - job: SonarQube
+        displayName: 'SonarQube Analysis'
+        steps:
+          - task: SonarQubePrepare@5
+            inputs:
+              SonarQube: 'SonarQube Server'
+              scannerMode: 'MSBuild'
+              projectKey: 'myproject'
+          - task: SonarQubeAnalyze@5
+          - task: SonarQubePublish@5
+
+  - stage: Deploy
+    displayName: 'Deploy to Production'
+    dependsOn: CodeQuality
+    jobs:
+      - deployment: DeployProd
+        displayName: 'Deploy to Azure'
+        environment: 'Production'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureWebApp@1
+                  inputs:
+                    azureSubscription: 'Azure Connection'
+                    appType: 'webAppLinux'
+                    appName: 'myappservice'</code></pre>
+
+        <h2>3. Branch Policies & PR Governance</h2>
+        <p>
+            Enforce code quality through branch policies:
+        </p>
+        <pre><code>pr:
+  - main
+  - develop
+
+# Prevent direct commits to main
+# Require pull requests for all commits
+
+policies:
+  - type: Build Validation
+    displayName: 'CI Pipeline'
+    buildDefinition: 'Build-Pipeline'
+    queueOnSourceUpdateOnly: true
+    
+  - type: Minimum Reviewers
+    reviewers: 2
+    creatorVoteCounts: false
+    allowDownvotes: false
+    resetOnSourcePush: true
+    
+  - type: Linked Work Items
+    requiredCount: 1
+    blockOnRequiredWorkItemsNotFound: true</code></pre>
+
+        <div class="highlight-box">
+            <strong>💡 Pro Tip:</strong> Require 2+ reviewers for production deployments. This prevents single points of failure and ensures code quality.
+        </div>
+
+        <h2>4. Approval Gates for Safety</h2>
+        <p>
+            Implement manual approval gates before production deployments:
+        </p>
+        <pre><code>stages:
+  - stage: Approval
+    displayName: 'Approval Gate'
+    dependsOn: Testing
+    jobs:
+      - job: waitForValidation
+        displayName: 'Wait for Manual Approval'
+        pool: server
+        timeoutInMinutes: 1440  # 24 hours
+        steps:
+          - task: ManualValidation@0
+            timeoutInMinutes: 1440
+            inputs:
+              notifyUsers: 'devops-team@company.com'
+              instructions: 'Review test results and approve deployment'
+              onTimeout: 'reject'
+
+  - stage: ProductionDeploy
+    displayName: 'Deploy to Production'
+    dependsOn: Approval
+    condition: succeeded()
+    jobs:
+      - deployment: DeployProd
+        displayName: 'Production Deployment'
+        environment: 'Production'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureAppServiceDeploy@1
+                  inputs:
+                    azureSubscription: 'Azure-Prod'
+                    appType: 'webApp'
+                    appName: 'my-prod-app'
+                    package: '$(Pipeline.Workspace)/app/drop'
+                    deploymentMethod: 'zipDeploy'
+
+  - stage: PostDeploy
+    displayName: 'Post-Deployment'
+    dependsOn: ProductionDeploy
+    condition: succeeded()
+    jobs:
+      - job: SmokeTests
+        displayName: 'Run Smoke Tests'
+        steps:
+          - script: |
+              curl -f https://my-prod-app.azurewebsites.net/health || exit 1
+            displayName: 'Health Check'
+      
+      - job: Notification
+        displayName: 'Notify Team'
+        steps:
+          - task: SendEmail@1
+            inputs:
+              smtpServer: 'smtp.office365.com'
+              to: 'devops-team@company.com'
+              subject: 'Production Deployment Completed'
+              body: 'Deployment of version $(Build.BuildNumber) completed successfully'</code></pre>
+
+        <h2>5. Security Scanning Integration</h2>
+        <p>
+            Integrate security tools like SonarQube and Veracode into your pipeline:
+        </p>
+
+        <pre><code>stages:
+  - stage: SecurityScan
+    displayName: 'Security Scans'
+    dependsOn: Build
+    jobs:
+      - job: CodeQuality
+        displayName: 'SonarQube Code Quality'
+        steps:
+          - task: SonarQubePrepare@5
+            inputs:
+              SonarQube: 'SonarQube'
+              scannerMode: 'MSBuild'
+              projectKey: 'myproject'
+              projectName: 'My Project'
+          
+          - task: SonarQubeAnalyze@5
+          
+          - task: SonarQubePublish@5
+
+      - job: SecurityScan
+        displayName: 'Veracode Security Scan'
+        steps:
+          - task: VeracodePolicyCheck@0
+            inputs:
+              ConnectionDetailsSelection: 'Credentials'
+              apiId: '$(VERACODE_API_ID)'
+              apiKey: '$(VERACODE_API_KEY)'
+              analysisService: '$(Build.Repository.Name)'
+              sandboxName: 'SAST'
+              createSandbox: true
+              breakBuildOnPolicyFail: true</code></pre>
+
+        <div class="note">
+            <strong>📝 Note:</strong> Store API credentials in Azure DevOps Variable Groups or Key Vault, never in the pipeline file.
+        </div>
+
+        <h2>6. Variable Groups and Secrets</h2>
+        <p>
+            Use Variable Groups to manage secrets and environment-specific values:
+        </p>
+
+        <pre><code># Create a Variable Group in Azure DevOps
+# Settings → Pipelines → Library → Variable Groups
+
+# In your pipeline, reference the variable group:
+variables:
+  - group: 'prod-deployment-vars'
+  - group: 'secrets'
+
+stages:
+  - stage: Deploy
+    jobs:
+      - job: DeployApp
+        steps:
+          - task: AzureAppServiceDeploy@1
+            inputs:
+              azureSubscription: '$(azureSubscriptionId)'
+              appName: '$(appName)'
+              package: '$(Pipeline.Workspace)/app/drop'
+              appSettings:
+                - name: 'ENVIRONMENT'
+                  value: 'Production'
+                - name: 'API_KEY'
+                  value: '$(apiSecretKey)'
+                - name: 'CONNECTION_STRING'
+                  value: '$(dbConnectionString)'</code></pre>
+
+        <h2>7. Testing Stages</h2>
+        <p>
+            Add comprehensive testing at different pipeline stages:
+        </p>
+
+        <pre><code>stages:
+  - stage: UnitTests
+    displayName: 'Unit Tests'
+    jobs:
+      - job: RunTests
+        steps:
+          - task: DotNetCoreCLI@2
+            inputs:
+              command: 'test'
+              projects: '**/*Tests.csproj'
+              arguments: '--configuration Release --no-build --logger trx'
+              publishTestResults: true
+
+  - stage: IntegrationTests
+    displayName: 'Integration Tests'
+    dependsOn: Build
+    jobs:
+      - job: IntegrationTests
+        steps:
+          - task: DockerCompose@0
+            inputs:
+              action: 'Run services'
+              dockerComposeFile: 'docker-compose.test.yml'
+          
+          - script: |
+              npm test -- --coverage --watchAll=false
+            displayName: 'Run Integration Tests'
+          
+          - task: PublishCodeCoverageResults@1
+            inputs:
+              codeCoverageTool: Cobertura
+              summaryFileLocation: '$(System.DefaultWorkingDirectory)/**/coverage.xml'
+
+  - stage: LoadTests
+    displayName: 'Load Testing'
+    dependsOn: IntegrationTests
+    jobs:
+      - job: PerformanceTest
+        steps:
+          - task: ApacheMavenTest@0
+            inputs:
+              mavenPOMFile: 'load-tests/pom.xml'
+              goals: 'jmeter:jmeter'
+              publishJUnitResults: false</code></pre>
+
+        <h2>8. Deployment Strategies</h2>
+        <p>
+            Use different strategies for safer deployments:
+        </p>
+
+        <pre><code># Blue-Green Deployment
+strategy:
+  runOnce:
+    deploy:
+      steps:
+        - task: AzureAppServiceDeploy@1
+          inputs:
+            appName: '$(appName)-blue'
+            package: '$(Pipeline.Workspace)/app/drop'
+        
+        # Run smoke tests on blue
+        - script: curl -f https://$(appName)-blue.azurewebsites.net/health
+          displayName: 'Test Blue Environment'
+        
+        # Swap slots
+        - task: AzureAppServiceManage@0
+          inputs:
+            azureSubscription: 'Azure Connection'
+            appName: '$(appName)'
+            resourceGroupName: '$(resourceGroup)'
+            action: 'Swap Slots'
+            sourceSlot: 'blue'
+            targetSlot: 'production'
+
+# Canary Deployment
+strategy:
+  canary:
+    increments: [10, 25, 50]
+    preDeploy:
+      pool:
+        vmImage: 'ubuntu-latest'
+      steps:
+        - script: echo Preparing for canary deployment
+    deploy:
+      pool:
+        vmImage: 'ubuntu-latest'
+      steps:
+        - task: AzureAppServiceDeploy@1
+    routeTraffic:
+      pool:
+        vmImage: 'ubuntu-latest'
+      steps:
+        - script: echo Routing traffic to canary
+    postRouteTraffic:
+      pool:
+        vmImage: 'ubuntu-latest'
+      steps:
+        - script: echo Running health checks</code></pre>
+
+        <h2>9. Notifications and Reporting</h2>
+        <p>
+            Keep teams informed about pipeline status:
+        </p>
+
+        <pre><code>trigger:
+  - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+stages:
+  - stage: Build
+    jobs:
+      - job: BuildJob
+        steps:
+          - script: dotnet build
+            displayName: 'Build'
+
+# On success/failure notifications
+- job: NotifySuccess
+  displayName: 'Notify on Success'
+  condition: succeeded()
+  dependsOn: Deploy
+  steps:
+    - task: SendEmail@1
+      inputs:
+        smtpServer: 'smtp.office365.com'
+        to: 'team@company.com'
+        subject: '✅ Deployment Successful'
+        body: |
+          Version: $(Build.BuildNumber)
+          Triggered by: $(Build.QueuedBy)
+          Artifacts: $(System.TeamFoundationCollectionUri)
+
+- job: NotifyFailure
+  displayName: 'Notify on Failure'
+  condition: failed()
+  dependsOn: Deploy
+  steps:
+    - task: SendEmail@1
+      inputs:
+        smtpServer: 'smtp.office365.com'
+        to: 'team@company.com'
+        cc: 'devops-on-call@company.com'
+        subject: '❌ Deployment Failed'
+        body: 'Pipeline failed. Check logs: $(System.TeamFoundationCollectionUri)$(System.TeamProject)/_build/results?buildId=$(Build.BuildId)'</code></pre>
+
+        <h2>Best Practices Summary</h2>
+        <ul>
+            <li>✅ Use YAML pipelines for infrastructure-as-code</li>
+            <li>✅ Implement approval gates for production deployments</li>
+            <li>✅ Enforce 2+ reviewer policy on main branch</li>
+            <li>✅ Integrate code quality and security scanning</li>
+            <li>✅ Store secrets in Variable Groups or Key Vault</li>
+            <li>✅ Implement comprehensive testing stages</li>
+            <li>✅ Use blue-green or canary deployments for safer releases</li>
+            <li>✅ Monitor and notify teams on deployment status</li>
+        </ul>
+
+        <h2>Conclusion</h2>
+        <p>
+            A well-designed CI/CD pipeline is the backbone of efficient DevOps. By implementing these practices in Azure DevOps, you'll achieve:
+        </p>
+        <ul>
+            <li>🚀 Faster, safer deployments</li>
+            <li>🔐 Enhanced security through automated scanning</li>
+            <li>📊 Better visibility into pipeline execution</li>
+            <li>👥 Improved team collaboration</li>
+            <li>🛡️ Reduced human error through automation</li>
+        </ul>
+
+        <a href="/#blog" class="back-link">← Back to Blog</a>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Manikanta Reddy Annapureddy. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deploying AI Agents on AKS: A DevOps Perspective | Manikanta Reddy</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .blog-post {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            color: #E0E0E0;
+            line-height: 1.8;
+        }
+
+        .blog-post h1 {
+            color: #00BCD4;
+            margin-bottom: 0.5rem;
+            font-size: 2.5rem;
+        }
+
+        .blog-post .meta {
+            color: #9E9E9E;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(0, 188, 212, 0.2);
+        }
+
+        .blog-post h2 {
+            color: #00BCD4;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+
+        .blog-post h3 {
+            color: #00E5FF;
+            margin-top: 1.5rem;
+            margin-bottom: 0.8rem;
+            font-size: 1.3rem;
+        }
+
+        .blog-post p {
+            margin-bottom: 1rem;
+        }
+
+        .blog-post strong {
+            color: #00BCD4;
+        }
+
+        .blog-post code {
+            background-color: #001528;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            color: #00E5FF;
+            font-family: 'Courier New', monospace;
+        }
+
+        .blog-post pre {
+            background-color: #001528;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #FFB81C;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        .blog-post pre code {
+            color: #00E5FF;
+            background-color: transparent;
+            padding: 0;
+        }
+
+        .blog-post ul, .blog-post ol {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .blog-post li {
+            margin-bottom: 0.5rem;
+        }
+
+        .blog-post a {
+            color: #00BCD4;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 2rem;
+            padding: 0.8rem 1.5rem;
+            background-color: #00BCD4;
+            color: #001F3F;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            background-color: #00E5FF;
+            transform: translateX(-5px);
+        }
+
+        .highlight-box {
+            background: rgba(0, 188, 212, 0.1);
+            padding: 1.5rem;
+            border-left: 4px solid #FFB81C;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+        }
+
+        .note {
+            background: rgba(76, 175, 80, 0.1);
+            padding: 1.5rem;
+            border-left: 4px solid #4CAF50;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+        }
+
+        .warning {
+            background: rgba(244, 67, 54, 0.1);
+            padding: 1.5rem;
+            border-left: 4px solid #F44336;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo"><a href="/">MR.</a></div>
+            <ul class="nav-menu">
+                <li><a href="/#hero" class="nav-link">Home</a></li>
+                <li><a href="/#blog" class="nav-link">Blog</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="blog-post" style="margin-top: 100px;">
+        <a href="/#blog" class="back-link">← Back to Blog</a>
+
+        <h1>Deploying AI Agents on AKS: A DevOps Perspective</h1>
+        <div class="meta">
+            <span>Published: May 24, 2026</span> | 
+            <span>By: Manikanta Reddy</span> | 
+            <span>Read time: 9 min</span>
+        </div>
+
+        <h2>Introduction</h2>
+        <p>
+            The convergence of AI/ML and DevOps (MLOps) is one of the most exciting areas in cloud engineering. Deploying AI agents on Azure Kubernetes Service (AKS) requires a different mindset from traditional application deployments. In this article, I'll share practical insights from my experience deploying a 5-service AI agent application on AKS for enterprise clients.
+        </p>
+
+        <h2>1. Containerizing AI Services with Docker</h2>
+        <p>
+            The first step is containerizing your AI services. Each microservice should have its own Dockerfile optimized for production.
+        </p>
+
+        <pre><code># Dockerfile for AI Agent Service
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application code
+COPY . .
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:8000/health || exit 1
+
+# Run the application
+CMD ["python", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre>
+
+        <div class="highlight-box">
+            <strong>💡 Pro Tip:</strong> Use multi-stage builds to reduce image size:
+            <pre><code>FROM python:3.11 as builder
+# Build stage steps
+
+FROM python:3.11-slim
+# Copy only artifacts from builder
+COPY --from=builder /app /app</code></pre>
+        </div>
+
+        <h2>2. Kubernetes Manifests for AI Workloads</h2>
+        <p>
+            Write Kubernetes manifests that define your AI services with proper resource requests and limits.
+        </p>
+
+        <pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-agent-service
+  namespace: ai-agents
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: ai-agent-service
+  template:
+    metadata:
+      labels:
+        app: ai-agent-service
+    spec:
+      containers:
+      - name: ai-agent
+        image: acr.azurecr.io/ai-agent:1.0.0
+        ports:
+        - containerPort: 8000
+        
+        # Resource requests
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+        
+        # Liveness and readiness probes
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+        
+        # Environment variables
+        env:
+        - name: LOG_LEVEL
+          value: "INFO"
+        - name: AI_MODEL_PATH
+          value: "/models/latest"
+        
+        # Volume mounts
+        volumeMounts:
+        - name: model-volume
+          mountPath: /models
+      
+      volumes:
+      - name: model-volume
+        azureFile:
+          secretName: storage-secret
+          shareName: ai-models
+          readOnly: false
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-agent-service
+  namespace: ai-agents
+spec:
+  selector:
+    app: ai-agent-service
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 8000
+  type: LoadBalancer</code></pre>
+
+        <h2>3. Implementing GitOps with Flux CD</h2>
+        <p>
+            Use Flux CD for declarative, GitOps-based deployments. This ensures your infrastructure state is always in sync with your Git repository.
+        </p>
+
+        <pre><code>apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: ai-agents-repo
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: https://github.com/myorg/ai-agents-k8s
+  ref:
+    branch: main
+
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: ai-agents
+  namespace: flux-system
+spec:
+  interval: 5m
+  path: ./kustomize/overlays/prod
+  prune: true
+  wait: true
+  sourceRef:
+    kind: GitRepository
+    name: ai-agents-repo</code></pre>
+
+        <h2>4. Handling Model Storage and Versioning</h2>
+        <p>
+            AI agents require large model files. Store them efficiently using Azure Blob Storage or mounted volumes.
+        </p>
+
+        <pre><code># Using Azure Blob Storage for models
+apiVersion: v1
+kind: Secret
+metadata:
+  name: model-storage
+  namespace: ai-agents
+type: Opaque
+stringData:
+  connection-string: "DefaultEndpointsProtocol=https;..."
+
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: model-download
+  namespace: ai-agents
+spec:
+  template:
+    spec:
+      containers:
+      - name: model-downloader
+        image: azure-cli:latest
+        env:
+        - name: AZURE_STORAGE_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: model-storage
+              key: connection-string
+        command:
+        - /bin/bash
+        - -c
+        - |
+          az storage blob download-batch \
+            --source models \
+            --destination /models \
+            --account-name aimodelstorage
+        volumeMounts:
+        - name: models
+          mountPath: /models
+      volumes:
+      - name: models
+        azureFile:
+          secretName: storage-secret
+          shareName: ai-models
+      restartPolicy: Never</code></pre>
+
+        <h2>5. Monitoring AI Workloads</h2>
+        <p>
+            Monitor performance metrics specific to AI workloads:
+        </p>
+
+        <pre><code>apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-ai-config
+  namespace: monitoring
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+
+    scrape_configs:
+    - job_name: 'ai-agents'
+      kubernetes_sd_configs:
+      - role: pod
+      relabel_configs:
+      - source_labels: [__meta_kubernetes_namespace]
+        action: keep
+        regex: ai-agents
+      
+      # Custom metrics
+      metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: '(ai_agent_inference_duration_seconds|ai_model_accuracy|ai_prediction_confidence)'
+        action: keep</code></pre>
+
+        <h2>6. CI/CD Pipeline for AI Services</h2>
+        <p>
+            Automate the entire workflow from code to deployed AI agents:
+        </p>
+
+        <pre><code>trigger:
+  - main
+
+stages:
+  - stage: BuildAIImage
+    jobs:
+      - job: BuildDocker
+        steps:
+          - task: Docker@2
+            inputs:
+              command: buildAndPush
+              repository: '$(acrName)/ai-agent'
+              dockerfile: '**/Dockerfile'
+              tags: |
+                $(Build.BuildId)
+                latest
+
+  - stage: DeployToAKS
+    dependsOn: BuildAIImage
+    jobs:
+      - job: DeployK8s
+        steps:
+          - task: KubernetesManifest@0
+            inputs:
+              action: 'deploy'
+              kubernetesServiceConnection: 'AKS-Prod'
+              namespace: 'ai-agents'
+              manifests: |
+                $(Pipeline.Workspace)/k8s/deployment.yaml
+                $(Pipeline.Workspace)/k8s/service.yaml</code></pre>
+
+        <h2>7. Scaling AI Workloads</h2>
+        <p>
+            Use Horizontal Pod Autoscaling (HPA) to automatically scale based on AI model inference metrics:
+        </p>
+
+        <pre><code>apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: ai-agent-hpa
+  namespace: ai-agents
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: ai-agent-service
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80
+  - type: Pods
+    pods:
+      metric:
+        name: ai_inference_queue_length
+      target:
+        type: AverageValue
+        averageValue: "100"</code></pre>
+
+        <h2>Best Practices Summary</h2>
+        <ul>
+            <li>✅ Containerize each AI microservice separately</li>
+            <li>✅ Use Kubernetes probes for health checks</li>
+            <li>✅ Implement GitOps with Flux CD for declarative deployments</li>
+            <li>✅ Version your AI models alongside code</li>
+            <li>✅ Monitor AI-specific metrics (inference time, accuracy, confidence)</li>
+            <li>✅ Automate scaling based on workload metrics</li>
+            <li>✅ Secure model storage and access</li>
+        </ul>
+
+        <h2>Conclusion</h2>
+        <p>
+            Deploying AI agents on AKS is a natural progression for DevOps engineers. By applying containerization, orchestration, GitOps, and automation principles, you can build robust, scalable AI systems that meet enterprise requirements.
+        </p>
+
+        <a href="/#blog" class="back-link">← Back to Blog</a>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Manikanta Reddy Annapureddy. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
